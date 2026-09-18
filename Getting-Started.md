@@ -1,6 +1,8 @@
 # Getting started
 
-This guide creates one fixed block shape and returns it from a block. It uses Mojang mappings and VoxLib 1.8.0 for Minecraft 1.21.1.
+This is the shortest path from adding VoxLib to returning a custom shape from a block. By the end, you will have one fixed table shape and the four horizontal variants derived from it.
+
+The examples use Mojang mappings and VoxLib 1.8.0 for Minecraft 1.21.1.
 
 ## 1. Add VoxLib
 
@@ -23,7 +25,7 @@ private val TABLE_SHAPE: VoxelShape =
     createCuboidShape(13, 0, 13, 15, 14, 15)
 ```
 
-Keep fixed shapes in a top-level property, companion object, or static field. Minecraft can query a block's shape many times, so do not rebuild the same geometry in `getShape`.
+Keep fixed shapes in a top-level property, companion object, or static field. Minecraft can ask for a block's shape many times, and rebuilding the same geometry inside `getShape` only creates work you could have done once.
 
 VoxLib also provides the same general shape as `CommonShapes.createTable()` if its dimensions suit your block.
 
@@ -47,11 +49,11 @@ class TableBlock(properties: Properties) : Block(properties) {
 }
 ```
 
-`getShape` controls the selection and outline shape. Vanilla uses it for collision too unless you override `getCollisionShape` separately. Return a different collision shape only when the gameplay collision should differ from the visible outline.
+`getShape` controls the selection and outline shape. Vanilla also uses it for collision unless you override `getCollisionShape` separately. Most blocks should return the same shape for both. Split them only when the gameplay collision really should differ from the visible outline.
 
 ## 4. Add horizontal facings when needed
 
-Build one north-facing shape, derive the other three once, and select by blockstate:
+Do not hand-build the same block four times. Build one north-facing shape, derive the other three once, and select the right one from the blockstate:
 
 ```kotlin
 import com.github.mystery2099.voxlib.rotation.VoxelRotation.flipHorizontal

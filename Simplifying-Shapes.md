@@ -1,6 +1,8 @@
 # Simplifying shapes
 
-Complex shapes cost time on every outline render. VoxLib includes three utilities that trade exactness for fewer boxes. All three deliberately approximate the original geometry, so keep the exact shape for collision, raycasting, and precise outlines, and use simplified shapes only where an approximate outline is acceptable.
+Sometimes an exact shape contains far more boxes than an outline needs. VoxLib has three helpers that trade accuracy for fewer boxes.
+
+That trade is real: simplification fills some empty space and changes the geometry. Keep the original shape for collision, raycasting, and anything else that must be exact. Use the simplified copy only where a rougher outline is acceptable.
 
 ## simplifyForOutline
 
@@ -33,7 +35,7 @@ import com.github.mystery2099.voxlib.combination.VoxelAssembly.toBoundingBoxShap
 val looseOutline = complexShape.toBoundingBoxShape()
 ```
 
-Use this when even `maxBoxes` boxes are too detailed, such as for a quick preview outline.
+This is the blunt option. Use it when one loose box is good enough, such as a quick preview outline.
 
 ## createOutlineShape
 
@@ -59,7 +61,7 @@ The result is six thin panels forming the walls of the given volume, with the wa
 
 ## When not to simplify
 
-Do not use a simplified shape where exact geometry matters:
+Do not use a simplified shape where exact geometry matters. In particular:
 
 - `getShape` / `getCollisionShape` overrides: use the exact shape.
 - Raycasting or `clip` behavior: use the exact shape.

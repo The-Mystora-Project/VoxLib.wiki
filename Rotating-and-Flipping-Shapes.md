@@ -1,6 +1,8 @@
 # Rotating and flipping shapes
 
-VoxLib provides six transformations on `VoxelShape`. All of them return new shapes and cache results, and none mutate the input.
+Directional blocks are the reason VoxLib exists in the first place. Build the shape once in one direction, then derive the other facings instead of maintaining four nearly identical copies.
+
+VoxLib provides six transformations on `VoxelShape`. They return new shapes, cache repeated work, and never mutate the input.
 
 ## The transformations
 
@@ -51,7 +53,7 @@ fun shapeForDirection(base: VoxelShape, facing: Direction): VoxelShape = when (f
 }
 ```
 
-Check the direction convention you want: `rotateRight` turns the shape 90 degrees clockwise when viewed from above, so a north-pointing front ends up pointing east. If your shape's front faces a different axis, adjust the table to match. The [Debug tools](Debug-tools) overlays are the fastest way to confirm which way a rotation lands.
+The table assumes your original shape points north. `rotateRight` turns it clockwise when viewed from above, so its front ends up pointing east. If your original faces another axis, adjust the mapping to match. When a rotation looks backwards, the [debug overlay](Debug-Tools) is usually faster than trying to reason it out from coordinates.
 
 `flipVertical` and `flipZ` are reflections, not rotations. They are useful for top/bottom and north/south variants, such as an upside-down slab or a shelf mounted on the opposite face.
 
@@ -64,7 +66,7 @@ Both checks skip the cache entirely.
 
 ## Caching
 
-Transformations use a one-entry-per-thread fast path plus the shared bounded cache, so repeating the same transformation on the same shape instance is cheap after the first call. Newly created shape instances should not be expected to hit the cache; see [[Caching and performance]] for the details and limits.
+Repeating the same transformation on the same shape instance is cheap after the first call. Rebuilding the source shape each time defeats that benefit because the cache keys use object identity. [[Caching and performance]] explains the exact behavior and limits.
 
 ## Java usage
 

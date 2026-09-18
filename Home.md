@@ -1,8 +1,12 @@
 # VoxLib
 
-A Fabric and NeoForge library mod for Minecraft that provides utilities for creating, combining, rotating, and debugging `VoxelShape`s in your code.
+A Fabric and NeoForge library for working with Minecraft's `VoxelShape` system.
 
-VoxLib wraps Minecraft's shape API in small, direct Kotlin extensions. The core geometry still runs through vanilla `VoxelShape` operations, so the library is convenience first. Its job is to make block shape code shorter and easier to read, and to remember repeated work where that is safe.
+VoxLib started as a collection of helpers inside Wooden Accents, where I kept writing the same shape code for directional blocks. I eventually pulled those helpers into their own library so I could reuse them without copying them between projects.
+
+The goal is pretty simple: make shape code easier to write and read without replacing Minecraft's normal `VoxelShape` system. VoxLib can create, combine, rotate, flip, simplify, cache, and debug shapes, but vanilla still does the geometry underneath.
+
+If another mod lists VoxLib as a dependency, install the release that matches your Minecraft version and loader. You only need the rest of this wiki if you are using VoxLib in your own mod.
 
 ## Quick example
 
@@ -20,11 +24,11 @@ val table = createCuboidShape(0, 15, 0, 16, 16, 16) +
 val tableFacingWest = table.rotateLeft()
 ```
 
-New to VoxLib? Follow [[Getting started]] to add this shape to a block. Java users should start with [[Using VoxLib from Java]] because Kotlin `object` APIs use `INSTANCE` when called from Java.
+Writing a mod with VoxLib? Follow [[Getting started]] to add this shape to a block. Java users should start with [[Using VoxLib from Java]] because Kotlin `object` APIs use `INSTANCE` when called from Java.
 
 ## Version matrix
 
-Pick the VoxLib release that matches your Minecraft version. Every release line has its own page notes on [Version history and migration](Version-History-and-Migration).
+Pick the VoxLib release that matches your Minecraft version. A JAR built for a nearby Minecraft version is not a safe substitute. Every release line has its own notes on [Version history and migration](Version-History-and-Migration).
 
 | VoxLib | Minecraft | Loaders | Java required | Status |
 |---|---|---|---|---|

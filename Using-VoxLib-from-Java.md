@@ -1,6 +1,8 @@
 # Using VoxLib from Java
 
-Java mods can use VoxLib's core API, but the call syntax differs from Kotlin. Most APIs belong to Kotlin `object` declarations. Kotlin exposes one public `INSTANCE` field for each object, and the API methods are instance methods on that field.
+Java mods can use the full core API. The geometry works the same; the calls are simply more verbose because VoxLib is written in Kotlin.
+
+Most APIs live in Kotlin `object` declarations. Java sees one public `INSTANCE` field for each object, with the API methods attached to that instance.
 
 ```java
 VoxelAssembly voxels = VoxelAssembly.INSTANCE;
@@ -8,7 +10,7 @@ VoxelRotation rotations = VoxelRotation.INSTANCE;
 CommonShapes commonShapes = CommonShapes.INSTANCE;
 ```
 
-The methods are not Java static methods. Static imports such as `import static VoxelAssembly.union` do not compile in VoxLib 1.8.0.
+The methods are not Java static methods. If you try a static import such as `import static VoxelAssembly.union`, it will not compile in VoxLib 1.8.0.
 
 ## Kotlin-to-Java call map
 
@@ -83,7 +85,7 @@ The fence booleans are `north, east, south, west`.
 
 ## Conditional assembly
 
-The `appendShapes` builder expects a Kotlin receiver lambda, and `VoxelShapeModifier` has an internal constructor. Plain Java conditionals are clearer:
+The `appendShapes` builder is the one API that does not translate cleanly. It expects a Kotlin receiver lambda, and `VoxelShapeModifier` has an internal constructor. In Java, an ordinary conditional is clearer:
 
 ```java
 VoxelAssembly voxels = VoxelAssembly.INSTANCE;
@@ -124,7 +126,7 @@ String version = VoxLib.VERSION;
 
 This is the exception to the `INSTANCE` rule. Methods on `VoxLib`, `VoxelAssembly`, `VoxelRotation`, `CommonShapes`, and `ShapeCache` still use `INSTANCE`.
 
-In the 1.8.0 artifact, `VoxLib.VERSION` still contains `1.7.0+1.21.1`. Use loader metadata or your declared dependency version when you need the installed artifact version.
+One 1.8.0 wart is worth knowing about: `VoxLib.VERSION` still contains `1.7.0+1.21.1`. Use loader metadata or your declared dependency version when you need the installed artifact version.
 
 ## Nullability
 

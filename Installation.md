@@ -1,6 +1,8 @@
 # Installation
 
-VoxLib publishes one JAR per mod loader per Minecraft version. First match your Minecraft version with a VoxLib release on the [version matrix](Home#version-matrix), then set up the dependency below. All examples use `VERSION` as a placeholder for a release like `1.8.0+1.21.1`; see the [Modrinth versions page](https://modrinth.com/mod/voxlib/versions) for exact published versions per Minecraft release.
+VoxLib publishes a separate JAR for each loader and Minecraft version. Start by matching your game version on the [version matrix](Home#version-matrix), then use the setup for your loader below. Mixing the Fabric and NeoForge artifacts will not work.
+
+Every example uses `VERSION` as a placeholder for a release such as `1.8.0+1.21.1`. Copy an exact version from the [Modrinth versions page](https://modrinth.com/mod/voxlib/versions).
 
 ## Modrinth Maven (recommended)
 
@@ -26,11 +28,11 @@ dependencies {
 }
 ```
 
-The Modrinth artifact is the Fabric JAR. For NeoForge on 1.20.6 and 1.21.1, prefer the GitHub Packages NeoForge artifact or download the NeoForge JAR from the Modrinth release page and use it as a local `files()` dependency. If you use the Modrinth artifact on NeoForge, check that the version page you pick is a NeoForge build.
+The Maven coordinate above resolves to the Fabric JAR. Do not use it in a NeoForge project. For NeoForge on 1.20.6 and 1.21.1, use the GitHub Packages artifact below or download the NeoForge JAR from its Modrinth version page and add it as a local `files()` dependency.
 
 ## GitHub Packages
 
-GitHub Packages hosts loader-specific artifacts. It requires authentication even for public packages.
+GitHub Packages hosts the loader-specific artifacts, including NeoForge. GitHub requires authentication even for public packages, which is annoying but unavoidable here.
 
 ```gradle
 repositories {
@@ -93,7 +95,7 @@ Replace `PROJECT_ID` and `FILE_ID` with the numbers from the file page of the re
 
 ## mavenLocal
 
-If you build VoxLib from source, `./gradlew publishToMavenLocal` publishes both loader artifacts. Add only the dependency for your loader:
+If you are working on VoxLib itself, `./gradlew publishToMavenLocal` publishes both loader artifacts to your local Maven repository. Add only the dependency for your loader:
 
 ```gradle
 dependencies {
@@ -126,7 +128,7 @@ NeoForge and Forge JARs bundle the Kotlin standard library and Caffeine, so you 
 
 Distributable JARs land in `fabric/build/libs/voxlib-fabric-VERSION.jar` and `neoforge/build/libs/voxlib-neoforge-VERSION.jar`. Sources JARs are included for both loaders.
 
-Current build tooling needs JDK 25 for the Gradle build daemon and JDK 21 for the mod toolchain. Loom 1.18 requires Java 25 to build, and the compiled mod targets Java 21.
+There are two Java versions involved here. Loom 1.18 needs JDK 25 to run the Gradle build, while the mod toolchain and compiled JARs still target Java 21.
 
 ## Mappings note
 

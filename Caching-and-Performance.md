@@ -1,6 +1,8 @@
 # Caching and performance
 
-VoxLib is a convenience library first. Its creation and combination APIs use Minecraft's built-in `VoxelShape` operations underneath, so using VoxLib does not make shape handling faster than vanilla by default. The library's cache helps in one specific situation: the same operation repeated with the same shape instances.
+VoxLib is a convenience library, not a magical faster replacement for Minecraft's shape code. Its APIs still use vanilla `VoxelShape` operations underneath.
+
+The cache helps with one specific pattern: repeating the same operation with the same shape instances. If you keep creating new shapes, the cache cannot recognize them as the same work just because their geometry happens to match.
 
 ## The shape cache
 
@@ -19,7 +21,7 @@ Binary unions (the `+` operator) use a two-touch policy:
 
 A small per-thread ring of the four most recent operand pairs makes short interleaved sequences (union a, union b, union a) hit without waiting for an exact back-to-back repeat.
 
-This design means newly created shape instances should not be expected to hit the cache. `foo() + bar()`, where `foo` and `bar` construct fresh shapes, pays construction plus a fresh union every call.
+This is why `foo() + bar()` will not become fast through caching when both functions construct fresh shapes. Every call pays for two new shapes and a new union.
 
 ## Transformations
 
@@ -37,7 +39,7 @@ ShapeCache.clearCache()
 
 From Java, call `ShapeCache.INSTANCE.clearCache()`.
 
-You normally never call this. It exists for tests and tools that need deterministic memory behavior.
+Most mods should never call this. It exists for tests and tools that need deterministic memory behavior.
 
 ## Multi-shape unions
 
@@ -66,4 +68,4 @@ The project ships a JMH suite with acceptance gates, documented with methodology
 | Fresh primitive cuboid | within 3% of vanilla-equivalent code |
 | Fresh 8-box binary union | within the 10% cold-path gate |
 
-First calls stay close to vanilla by design. The wins are on repetition. Measure with your own shapes and call patterns before choosing APIs for performance-sensitive paths; the committed benchmarks exist precisely because general speed claims do not hold.
+The first call stays close to vanilla by design; the large wins come from repetition. Measure your own shapes and call patterns before making performance decisions. The committed benchmarks are here because a general claim that "VoxLib is faster" would be misleading.

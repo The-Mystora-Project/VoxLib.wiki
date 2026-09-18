@@ -1,6 +1,8 @@
 # Common shapes
 
-`CommonShapes` (package `com.github.mystery2099.voxlib.shapes`) builds frequently needed block shapes with tuned defaults. Every factory validates its parameters and memoizes results for the full finite parameter space, so a repeated call with the same arguments returns the same shape instance immediately.
+You do not have to rebuild every slab, pillar, or fence from cuboids. `CommonShapes` contains a handful of shapes I kept needing often enough to give them proper factories.
+
+The class lives in `com.github.mystery2099.voxlib.shapes`. Every factory validates its parameters and memoizes the finite set of possible results, so calling one again with the same arguments returns the same shape instance.
 
 ## Factory reference
 
@@ -81,7 +83,7 @@ import com.github.mystery2099.voxlib.shapes.CommonShapes
 - All chairs together use 321 slots because backrestless chairs are canonicalized by seat height.
 - A hit skips shape construction, validation, and cache-key work entirely, so the memoized factories are cheap to call repeatedly even in `getShape`.
 
-For a block whose shape never changes, a companion object constant is still the cheapest option because the shape object is resolved at class load, with no per-query work at all. See [[Caching and performance]].
+Memoization makes repeated factory calls cheap, but it does not make a lookup cheaper than doing no lookup. If a block's shape never changes, keep the result in a companion object or static field. See [[Caching and performance]].
 
 ## Java usage
 

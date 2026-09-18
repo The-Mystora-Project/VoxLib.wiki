@@ -1,6 +1,8 @@
 # Version history and migration
 
-VoxLib publishes one release line per Minecraft version. The mod version suffix names the Minecraft target, for example `1.6.1+1.20.1`. Pick the release matching your Minecraft version, and read the migration section for the step you are taking.
+Each VoxLib release targets one Minecraft version. The suffix tells you which one, so `1.6.1+1.20.1` is a VoxLib 1.6.1 build for Minecraft 1.20.1.
+
+Pick the exact release line for your game. If you are upgrading an existing mod, you only need the migration sections between your old and new targets.
 
 ## Release matrix
 
@@ -18,7 +20,7 @@ Detailed release notes live in the [changelog](https://github.com/Mystery2099/Vo
 
 ## API availability by release
 
-The public API names have stayed stable. Additions by release:
+The public API has stayed fairly stable. Most releases added features or loader support rather than renaming everything:
 
 - **1.1.0**: `createCuboidShape`, the `+` operator, `rotateLeft`, `rotateRight`, `flip`
 - **1.2.0**: `flipVertical`, `flipZ`, `rotate(transformation)`, `flipHorizontal` (rename of `flip`, alias kept), Caffeine-backed caching, `CommonShapes` (slabs, pillars, tables, chairs, fences, stairs), simplification utilities (`createSimplifiedOutlineShape`, `createBoundingBoxShape`, `createOutlineShape`, `simplifyForOutline`, `toBoundingBoxShape`), `VoxelShapeDebug` logging and rendering
@@ -32,7 +34,7 @@ If your mod targets 1.19.4 with 1.2.0 or later, the guides on this wiki apply un
 
 ## Migration: 1.19.4 to 1.20.1
 
-The VoxLib API is unchanged. What changes:
+The VoxLib API is unchanged in this move. The surrounding toolchain is what changes:
 
 1. **Artifact choice.** Forge exists from this release on. Fabric users keep `com.github.mystery2099:voxlib`; Forge users add `com.github.mystery2099:voxlib-forge`, which bundles Kotlin and Caffeine.
 2. **Mappings.** VoxLib's own development sources moved to Mojang mappings. Published Fabric JARs are still remapped to your project's mappings by Loom, so your Yarn or Mojmap code keeps compiling.
@@ -56,7 +58,7 @@ The VoxLib API is unchanged. What changes:
 
 ## Unsupported Minecraft versions
 
-Use a VoxLib artifact built for your exact Minecraft version. Minecraft's classes and loader metadata change between releases, so a nearby target such as 1.20.1 is not a supported dependency for 1.20.2 through 1.20.5.
+Do not treat Minecraft versions as interchangeable. Minecraft's classes and loader metadata change between releases, so a 1.20.1 VoxLib JAR is not a supported dependency for 1.20.2 through 1.20.5.
 
 If your version is absent from the matrix, check the [issue tracker](https://github.com/Mystery2099/VoxLib/issues) for an existing port request. Otherwise, open one or port the small shared module to that Minecraft version.
 

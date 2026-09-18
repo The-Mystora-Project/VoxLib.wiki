@@ -1,10 +1,10 @@
 # Debug tools
 
-VoxLib ships client-side rendering and inspection helpers for checking the shape a block returns.
+Shape bugs are much easier to fix when you can see the shape Minecraft is actually using. VoxLib includes an in-game overlay for quick checks and a few code-level helpers for custom development tools.
 
 ## In-game targeted overlay
 
-The quickest way to inspect shapes needs no code:
+The quickest option needs no code:
 
 1. Install VoxLib (plus Mod Menu on Fabric).
 2. Open the VoxLib settings screen. On Fabric, use Mod Menu and enable **Show libraries** to see VoxLib. On NeoForge, use the Mods screen.
@@ -55,7 +55,7 @@ To render using the configured debug settings (respecting debug mode, color, and
 VoxelShapeDebug.renderShapeWithConfig(matrices, vertexConsumers, shape, pos)
 ```
 
-Call these from a client render context such as a world-render callback. `VoxelShapeDebug` imports Minecraft client classes, so do not reference it from common initialization or dedicated-server code.
+Call these from a client render context such as a world-render callback. `VoxelShapeDebug` imports Minecraft client classes. Referencing it from common initialization or dedicated-server code can crash class loading, so keep it on the client side.
 
 ## Logging shape info
 
@@ -79,7 +79,7 @@ Coordinates print in the 0 to 1 shape-space scale used by `VoxelShape.forAllBoxe
 
 ## Comparing two shapes
 
-To check a transformation or a refactor, compare before and after:
+When a transformation or refactor looks suspicious, compare the shapes before and after:
 
 ```kotlin
 VoxelShapeDebug.compareShapes(original, rotated, "Original", "Rotated")

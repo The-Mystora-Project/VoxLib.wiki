@@ -1,6 +1,6 @@
 # Combining shapes
 
-Most blocks need more than one box. VoxLib offers several ways to join shapes, from a single operator to a conditional DSL.
+Most custom block shapes are just several boxes joined together. VoxLib gives you a few ways to do that, ranging from the `+` operator to a small conditional builder. Use whichever one keeps the shape easiest to understand later.
 
 ## The + operator
 
@@ -32,7 +32,7 @@ VoxelShape tableShape = VoxelAssembly.INSTANCE.plus(
 
 ## union for many shapes
 
-`VoxelAssembly.union(vararg shapes)` unions any number of shapes in one call. It skips empty inputs and uses a balanced, divide-and-conquer combination for large collections instead of a left fold, which keeps intermediate shapes smaller and cheaper.
+When you already have several shapes, `VoxelAssembly.union(vararg shapes)` is cleaner than a long chain of `+` calls. It skips empty inputs and combines large collections in a balanced order, which keeps the intermediate shapes smaller and cheaper.
 
 ```kotlin
 import com.github.mystery2099.voxlib.combination.VoxelAssembly.union
@@ -76,7 +76,7 @@ Older code may use `shape and otherShape`. This was always a union, but the name
 
 ## Conditional assembly with appendShapes
 
-When some boxes depend on blockstate properties, `appendShapes` builds the union with readable conditionals:
+When parts of a shape depend on blockstate properties, ordinary `if` statements can make the assembly code noisy. `appendShapes` keeps those conditions next to the boxes they control:
 
 ```kotlin
 import com.github.mystery2099.voxlib.combination.VoxelAssembly.appendShapes
@@ -102,7 +102,7 @@ Inside the lambda:
 
 The receiver of `appendShapes` (here `seat`) is the starting shape, not the first operand of the first append; `append` and `case` union onto it.
 
-Non-empty-block geometry caveat: unions with a full cube keep geometry outside the block bounds on 1.21.1. Earlier releases discarded out-of-block geometry when a full cube participated in a union.
+One edge case is worth calling out: on 1.21.1, unions with a full cube preserve geometry outside the block bounds. Earlier releases discarded that extra geometry when a full cube participated in the union.
 
 Java cannot use the DSL, which relies on Kotlin receiver lambdas. Build the same shape with explicit conditionals:
 
@@ -121,4 +121,4 @@ All VoxLib union entry points short-circuit empties: unioning with `Shapes.empty
 
 ## Performance notes
 
-Unions go through a bounded cache with two-touch admission, described in full on [[Caching and performance]]. The short version: repeated unions of the same two shape instances are fast, and fixed block shapes should still be built once and stored in a constant.
+Unions go through the bounded cache described in [[Caching and performance]]. The practical version is simple: repeating a union with the same shape instances can be fast, but a fixed block shape should still be built once and stored in a constant.

@@ -1,5 +1,7 @@
 # Creating shapes
 
+Most VoxLib shapes start as a few cuboids joined together. The only real trick is remembering that block-model coordinates use 0 to 16 instead of the 0 to 1 values used internally by `VoxelShape`.
+
 ## The block coordinate system
 
 Minecraft block shapes live in a 16x16x16 grid inside one block. Coordinates run from 0 to 16 on each axis:
@@ -12,7 +14,7 @@ Coordinates may be fractional. A value of 8 is half a block, and 0.5 is one thir
 
 ## createCuboidShape
 
-`createCuboidShape` builds a box from minimum and maximum coordinates. It divides each value by 16 and delegates to `Shapes.box`, the same call vanilla code makes.
+`createCuboidShape` is the basic building block. Give it the minimum and maximum coordinates, and it divides them by 16 before delegating to vanilla's `Shapes.box`.
 
 ```kotlin
 import com.github.mystery2099.voxlib.combination.VoxelAssembly.createCuboidShape
@@ -48,7 +50,7 @@ For comparison, `createCuboidShape(0, 0, 0, 16, 8, 16)` is the same shape as:
 - Mojang-mapped vanilla: `Block.box(0, 0, 0, 16, 8, 16)` or `Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0)`
 - Yarn-mapped vanilla: `Block.createCuboidShape(0, 0, 0, 16, 8, 16)`
 
-`createCuboidShape` exists so shape code reads in block units (0 to 16) instead of fractions (0 to 1), and so both mapping styles look identical in your source.
+There is no new geometry system hiding here. `createCuboidShape` exists so your code can use familiar block units instead of 0 to 1 fractions, and so the VoxLib call looks the same under either mapping set.
 
 ## Building the shape once
 
@@ -63,11 +65,13 @@ class FancyTableBlock(properties: Properties) : Block(properties) {
 }
 ```
 
-Constructing shapes inside `getShape` or `getCollisionShape` works, but it repeats allocation and cache lookups on every query. VoxLib's [caching](Caching-and-performance) softens that, and a stored constant avoids it entirely.
+You can construct shapes inside `getShape` or `getCollisionShape`, but you generally should not. That repeats allocation and cache lookups on every query. VoxLib's [caching](Caching-and-Performance) can soften the cost, while a stored constant avoids it entirely.
 
 ## Shapes outside the block
 
-VoxLib divides each coordinate by 16 and passes it to `Shapes.box`. Coordinates below 0 or above 16 therefore create geometry outside the owning block. Minecraft permits such shapes for some block behaviors. Test selection, collision, neighbor interaction, and rendering carefully when using them. VoxLib unions preserve out-of-block geometry, including unions that contain a full cube.
+VoxLib does not clamp coordinates. Values below 0 or above 16 create geometry outside the owning block because VoxLib divides them by 16 and passes them straight to `Shapes.box`.
+
+Minecraft allows this for some block behaviors, but it is easy to get surprising results. Test selection, collision, neighbor interaction, and rendering carefully. VoxLib unions preserve out-of-block geometry, including unions that contain a full cube.
 
 ## Next steps
 
