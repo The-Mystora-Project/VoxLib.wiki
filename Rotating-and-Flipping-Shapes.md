@@ -9,11 +9,11 @@ VoxLib provides six transformations on `VoxelShape`. All of them return new shap
 | `rotateLeft()` | 90 degrees counterclockwise around the Y axis |
 | `rotateRight()` | 90 degrees clockwise around the Y axis |
 | `flipHorizontal()` | 180 degrees around the Y axis |
-| `flipVertical()` | 180 degrees around the X axis, top and bottom swap |
-| `flipZ()` | 180 degrees around the Z axis, north and south faces swap |
+| `flipVertical()` | Mirrors Y coordinates, so top and bottom swap |
+| `flipZ()` | Mirrors Z coordinates, so north and south swap |
 | `rotate(transformation)` | Applies any `VoxelShapeTransformation` from the table above |
 
-`flip()` exists as an alias for `flipHorizontal()`. It was the original name in 1.1.0 and remains available for compatibility; `flipHorizontal` is the clearer name since 180 degrees around Y is a horizontal turn, not a mirror. `rotate` uses `@JvmName("rotateWithTransformation")` on the JVM to avoid clashing with Java-side name mangling.
+`flip()` exists as an alias for `flipHorizontal()`. It was the original name in 1.1.0 and remains available for compatibility. The general `rotate` extension is named `rotateWithTransformation` in Java.
 
 ```kotlin
 import com.github.mystery2099.voxlib.rotation.VoxelRotation.rotateLeft
@@ -53,7 +53,7 @@ fun shapeForDirection(base: VoxelShape, facing: Direction): VoxelShape = when (f
 
 Check the direction convention you want: `rotateRight` turns the shape 90 degrees clockwise when viewed from above, so a north-pointing front ends up pointing east. If your shape's front faces a different axis, adjust the table to match. The [Debug tools](Debug-tools) overlays are the fastest way to confirm which way a rotation lands.
 
-`flipVertical` and `flipZ` are useful for top/bottom and front/back variants, such as a shelf pointing the other way or a slab flipped upside down.
+`flipVertical` and `flipZ` are reflections, not rotations. They are useful for top/bottom and north/south variants, such as an upside-down slab or a shelf mounted on the opposite face.
 
 ## Special cases
 
@@ -68,13 +68,17 @@ Transformations use a one-entry-per-thread fast path plus the shared bounded cac
 
 ## Java usage
 
-Extension functions inside `VoxelRotation` compile to static methods with the receiver as the first parameter:
+Extension functions inside the Kotlin `VoxelRotation` object compile to instance methods with the receiver as the first parameter. Java accesses the singleton through `INSTANCE`:
 
 ```java
 import com.github.mystery2099.voxlib.rotation.VoxelRotation;
 import com.github.mystery2099.voxlib.rotation.VoxelShapeTransformation;
 
-VoxelShape eastFacing  = VoxelRotation.rotateRight(northFacing);
-VoxelShape southFacing = VoxelRotation.flipHorizontal(northFacing);
-VoxelShape transformed = VoxelRotation.rotate(northFacing, VoxelShapeTransformation.ROTATE_LEFT);
+VoxelRotation rotations = VoxelRotation.INSTANCE;
+VoxelShape eastFacing = rotations.rotateRight(northFacing);
+VoxelShape southFacing = rotations.flipHorizontal(northFacing);
+VoxelShape transformed = rotations.rotateWithTransformation(
+    northFacing,
+    VoxelShapeTransformation.ROTATE_LEFT
+);
 ```

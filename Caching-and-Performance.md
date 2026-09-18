@@ -35,6 +35,8 @@ import com.github.mystery2099.voxlib.optimization.ShapeCache
 ShapeCache.clearCache()
 ```
 
+From Java, call `ShapeCache.INSTANCE.clearCache()`.
+
 You normally never call this. It exists for tests and tools that need deterministic memory behavior.
 
 ## Multi-shape unions

@@ -54,13 +54,11 @@ The VoxLib API is unchanged. What changes:
 4. **Loader versions.** Fabric API 0.116.17, Mod Menu 11.0.4, NeoForge 21.1.250, Fabric Loader 0.19.5.
 5. **Build tooling (VoxLib contributors).** Loom 1.18.2 needs a Java 25 Gradle daemon; the mod still targets Java 21. NeoForge entrypoints moved from Java to Kotlin.
 
-## Picking versions for older Minecraft
+## Unsupported Minecraft versions
 
-For Minecraft versions other than the ones in the matrix, use the closest supported release:
+Use a VoxLib artifact built for your exact Minecraft version. Minecraft's classes and loader metadata change between releases, so a nearby target such as 1.20.1 is not a supported dependency for 1.20.2 through 1.20.5.
 
-- 1.20.1 to 1.20.5: try `1.6.1+1.20.1`; the 1.20.1 line is the nearest supported target.
-- 1.19.4 and nearby 1.19.x: use a `+1.19.4` release.
-- Anything else: VoxLib is a small library; check the [issue tracker](https://github.com/Mystery2099/VoxLib/issues) for port requests or open one.
+If your version is absent from the matrix, check the [issue tracker](https://github.com/Mystery2099/VoxLib/issues) for an existing port request. Otherwise, open one or port the small shared module to that Minecraft version.
 
 ## Version numbering
 

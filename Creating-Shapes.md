@@ -8,7 +8,7 @@ Minecraft block shapes live in a 16x16x16 grid inside one block. Coordinates run
 - `0` on the Z axis is the north edge of the block, `16` is the south edge.
 - `0` on the X axis is the west edge, `16` is the east edge.
 
-Coordinates may be fractional. A value of 8 is exactly half a block, 0.5 is one thirty-second of a block, matching `Block.box` semantics. Values must stay within 0 to 16 for in-block geometry; Minecraft itself clamps shapes to the block bounds when they are used as block shapes.
+Coordinates may be fractional. A value of 8 is half a block, and 0.5 is one thirty-second of a block. Values from 0 to 16 describe geometry inside the block. VoxLib does not clamp coordinates outside that range.
 
 ## createCuboidShape
 
@@ -35,8 +35,8 @@ Java:
 import com.github.mystery2099.voxlib.combination.VoxelAssembly;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-VoxelShape slab = VoxelAssembly.createCuboidShape(0, 0, 0, 16, 8, 16);
-VoxelShape panel = VoxelAssembly.createCuboidShape(7.5, 0, 0, 8.5, 16, 16);
+VoxelShape slab = VoxelAssembly.INSTANCE.createCuboidShape(0, 0, 0, 16, 8, 16);
+VoxelShape panel = VoxelAssembly.INSTANCE.createCuboidShape(7.5, 0, 0, 8.5, 16, 16);
 ```
 
 The parameters still accept `Number`, so autoboxed integers and doubles pass through unchanged.
@@ -45,8 +45,8 @@ The parameters still accept `Number`, so autoboxed integers and doubles pass thr
 
 For comparison, `createCuboidShape(0, 0, 0, 16, 8, 16)` is the same shape as:
 
-- Mojang-mapped vanilla: `Block.box(0, 0, 0, 16, 8)` or `Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0)`
-- Yarn-mapped vanilla: `Block.createCuboidShape(0, 0, 0, 16, 8)`
+- Mojang-mapped vanilla: `Block.box(0, 0, 0, 16, 8, 16)` or `Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0)`
+- Yarn-mapped vanilla: `Block.createCuboidShape(0, 0, 0, 16, 8, 16)`
 
 `createCuboidShape` exists so shape code reads in block units (0 to 16) instead of fractions (0 to 1), and so both mapping styles look identical in your source.
 
@@ -67,7 +67,7 @@ Constructing shapes inside `getShape` or `getCollisionShape` works, but it repea
 
 ## Shapes outside the block
 
-VoxLib passes coordinates through to Minecraft's shape code, which clamps to the 0 to 16 range. If you need geometry that extends beyond one block, Minecraft represents that with shapes whose coordinate list exceeds 0..16 (vanilla does this for certain blocks); VoxLib does not add its own handling for that beyond what union does, as described on [Combining shapes](Combining-shapes).
+VoxLib divides each coordinate by 16 and passes it to `Shapes.box`. Coordinates below 0 or above 16 therefore create geometry outside the owning block. Minecraft permits such shapes for some block behaviors. Test selection, collision, neighbor interaction, and rendering carefully when using them. VoxLib unions preserve out-of-block geometry, including unions that contain a full cube.
 
 ## Next steps
 

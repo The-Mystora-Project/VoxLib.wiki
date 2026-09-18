@@ -1,6 +1,6 @@
 # Debug tools
 
-VoxLib ships client-side rendering helpers and environment-neutral logging to answer the question every modder asks eventually: what shape is this block actually returning?
+VoxLib ships client-side rendering and inspection helpers for checking the shape a block returns.
 
 ## In-game targeted overlay
 
@@ -55,11 +55,11 @@ To render using the configured debug settings (respecting debug mode, color, and
 VoxelShapeDebug.renderShapeWithConfig(matrices, vertexConsumers, shape, pos)
 ```
 
-Call these from a render context such as a world-render callback. They guard against server environments.
+Call these from a client render context such as a world-render callback. `VoxelShapeDebug` imports Minecraft client classes, so do not reference it from common initialization or dedicated-server code.
 
 ## Logging shape info
 
-These functions print to standard output and work on both client and server:
+These functions print to standard output. They are methods on the client-only `VoxelShapeDebug` class, so use them only from client code:
 
 ```kotlin
 import com.github.mystery2099.voxlib.debug.VoxelShapeDebug
@@ -100,8 +100,9 @@ This prints both shapes' boxes or reports that the shapes are identical.
 import com.github.mystery2099.voxlib.debug.VoxelShapeDebug;
 import java.awt.Color;
 
-VoxelShapeDebug.renderShape(matrices, vertexConsumers, shape, pos, Color.GREEN, 0.5f, 2.0f);
-VoxelShapeDebug.renderShapeWithConfig(matrices, vertexConsumers, shape, pos);
-VoxelShapeDebug.logShapeInfo(shape, "MyShape");
-VoxelShapeDebug.compareShapes(a, b, "Original", "Rotated");
+VoxelShapeDebug debug = VoxelShapeDebug.INSTANCE;
+debug.renderShape(matrices, vertexConsumers, shape, pos, Color.GREEN, 0.5f, 2.0f);
+debug.renderShapeWithConfig(matrices, vertexConsumers, shape, pos);
+debug.logShapeInfo(shape, "MyShape");
+debug.compareShapes(a, b, "Original", "Rotated");
 ```

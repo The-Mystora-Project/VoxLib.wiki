@@ -1,96 +1,131 @@
 # Using VoxLib from Java
 
-VoxLib is written in Kotlin, but Java mods can use every core API. Kotlin compiles to normal JVM classes; the differences are in how extension functions, operators, and the DSL surface to Java.
+Java mods can use VoxLib's core API, but the call syntax differs from Kotlin. Most APIs belong to Kotlin `object` declarations. Kotlin exposes one public `INSTANCE` field for each object, and the API methods are instance methods on that field.
 
-## How Kotlin extensions become static methods
+```java
+VoxelAssembly voxels = VoxelAssembly.INSTANCE;
+VoxelRotation rotations = VoxelRotation.INSTANCE;
+CommonShapes commonShapes = CommonShapes.INSTANCE;
+```
 
-VoxLib defines its API as extension functions inside `object` singletons. From Java these are static methods on the object's class, with the receiver as the first parameter:
+The methods are not Java static methods. Static imports such as `import static VoxelAssembly.union` do not compile in VoxLib 1.8.0.
+
+## Kotlin-to-Java call map
 
 | Kotlin | Java |
 |---|---|
-| `shape.rotateLeft()` | `VoxelRotation.rotateLeft(shape)` |
-| `shape.rotateRight()` | `VoxelRotation.rotateRight(shape)` |
-| `shape.flip()` / `flipHorizontal()` | `VoxelRotation.flip(shape)` / `VoxelRotation.flipHorizontal(shape)` |
-| `shape.flipVertical()` | `VoxelRotation.flipVertical(shape)` |
-| `shape.flipZ()` | `VoxelRotation.flipZ(shape)` |
-| `shape.rotate(t)` | `VoxelRotation.rotate(shape, t)` |
-| `a + b` | `VoxelAssembly.plus(a, b)` |
-| `shape.simplifyForOutline(8)` | `VoxelAssembly.simplifyForOutline(shape, 8)` |
-| `shape.toBoundingBoxShape()` | `VoxelAssembly.toBoundingBoxShape(shape)` |
-| `shape appendShapes { ... }` | not available (see DSL below) |
+| `createCuboidShape(...)` | `VoxelAssembly.INSTANCE.createCuboidShape(...)` |
+| `a + b` | `VoxelAssembly.INSTANCE.plus(a, b)` |
+| `union(a, b, c)` | `VoxelAssembly.INSTANCE.union(a, b, c)` |
+| `shape.rotateLeft()` | `VoxelRotation.INSTANCE.rotateLeft(shape)` |
+| `shape.rotate(t)` | `VoxelRotation.INSTANCE.rotateWithTransformation(shape, t)` |
+| `shape.simplifyForOutline(8)` | `VoxelAssembly.INSTANCE.simplifyForOutline(shape, 8)` |
+| `shape.toBoundingBoxShape()` | `VoxelAssembly.INSTANCE.toBoundingBoxShape(shape)` |
+| `shape appendShapes { ... }` | Write the conditional and call `union` |
+
+`rotateWithTransformation` is the Java name selected by the Kotlin `@JvmName` annotation.
 
 ## Creating and combining shapes
 
 ```java
 import com.github.mystery2099.voxlib.combination.VoxelAssembly;
-import static com.github.mystery2099.voxlib.combination.VoxelAssembly.union;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-VoxelShape base = VoxelAssembly.createCuboidShape(0, 0, 0, 16, 1, 16);
-VoxelShape post = VoxelAssembly.createCuboidShape(7, 1, 7, 9, 15, 9);
-VoxelShape top  = VoxelAssembly.createCuboidShape(6, 15, 6, 10, 16, 10);
+VoxelAssembly voxels = VoxelAssembly.INSTANCE;
 
-// Operator overload as a plain static method
-VoxelShape table = VoxelAssembly.plus(VoxelAssembly.plus(base, post), top);
+VoxelShape base = voxels.createCuboidShape(0, 0, 0, 16, 1, 16);
+VoxelShape post = voxels.createCuboidShape(7, 1, 7, 9, 15, 9);
+VoxelShape top = voxels.createCuboidShape(6, 15, 6, 10, 16, 10);
 
-// Multi-shape union
-VoxelShape combined = union(base, post, top);
-
-// Any BooleanOp
-VoxelShape overlap = VoxelAssembly.combine(BooleanOp.AND, shapeA, shapeB);
+VoxelShape table = voxels.plus(voxels.plus(base, post), top);
+VoxelShape combined = voxels.union(base, post, top);
+VoxelShape overlap = voxels.combine(BooleanOp.AND, shapeA, shapeB);
 ```
 
-`createCuboidShape` takes `Number` parameters, so `int` and `double` literals autobox without extra code.
+`createCuboidShape` accepts `Number`, so Java boxes `int` and `double` arguments automatically.
 
-## CommonShapes
+## Rotating shapes
+
+```java
+import com.github.mystery2099.voxlib.rotation.VoxelRotation;
+import com.github.mystery2099.voxlib.rotation.VoxelShapeTransformation;
+
+VoxelRotation rotations = VoxelRotation.INSTANCE;
+
+VoxelShape east = rotations.rotateRight(north);
+VoxelShape south = rotations.flipHorizontal(north);
+VoxelShape west = rotations.rotateWithTransformation(
+    north,
+    VoxelShapeTransformation.ROTATE_LEFT
+);
+```
+
+## Common shapes and default arguments
+
+Java cannot use Kotlin default arguments. Pass every declared argument, even when Kotlin code can omit it.
 
 ```java
 import com.github.mystery2099.voxlib.shapes.CommonShapes;
 import net.minecraft.core.Direction;
 
-VoxelShape slab   = CommonShapes.createSlab(8);
-VoxelShape pillar = CommonShapes.createPillar(6);
-VoxelShape table  = CommonShapes.createTable();
-VoxelShape chair  = CommonShapes.createChair();
-VoxelShape stairs = CommonShapes.createStairs(Direction.NORTH);
-VoxelShape fence  = CommonShapes.createFenceConnections(true, true, false, false);
+CommonShapes shapes = CommonShapes.INSTANCE;
+
+VoxelShape slab = shapes.createSlab(8);
+VoxelShape pillar = shapes.createPillar(6, true);
+VoxelShape table = shapes.createTable(2, 2);
+VoxelShape chair = shapes.createChair(8, true, 8);
+VoxelShape stairs = shapes.createStairs(Direction.NORTH);
+VoxelShape fence = shapes.createFenceConnections(true, true, false, false);
 ```
 
-Pass booleans positionally for `createFenceConnections`: `north, east, south, west`.
+The fence booleans are `north, east, south, west`.
 
-## The conditional assembly DSL
+## Conditional assembly
 
-The `appendShapes { ... }` builder uses a Kotlin receiver lambda, which Java cannot express cleanly, and `VoxelShapeModifier`'s constructor is internal by design. From Java, write the conditionals yourself:
+The `appendShapes` builder expects a Kotlin receiver lambda, and `VoxelShapeModifier` has an internal constructor. Plain Java conditionals are clearer:
 
 ```java
-VoxelShape seat = VoxelAssembly.createCuboidShape(2, 8, 2, 14, 10, 14);
-VoxelShape legs = VoxelAssembly.createCuboidShape(3, 0, 3, 13, 8, 13);
+VoxelAssembly voxels = VoxelAssembly.INSTANCE;
+VoxelShape seat = voxels.createCuboidShape(2, 8, 2, 14, 10, 14);
+VoxelShape legs = voxels.createCuboidShape(3, 0, 3, 13, 8, 13);
 
 VoxelShape chair = hasBackrest
-    ? union(seat, legs, VoxelAssembly.createCuboidShape(3, 10, 12, 13, 16, 14))
-    : union(seat, legs);
+    ? voxels.union(
+        seat,
+        legs,
+        voxels.createCuboidShape(3, 10, 12, 13, 16, 14)
+    )
+    : voxels.union(seat, legs);
 ```
 
-`union` with two to many shapes covers everything the DSL does, just without the infix syntax.
-
-## Constants and defaults
+## Simplification and cache utilities
 
 ```java
-import com.github.mystery2099.voxlib.VoxLib;
-import com.github.mystery2099.voxlib.optimization.ShapeCache;
+VoxelAssembly voxels = VoxelAssembly.INSTANCE;
 
-String version = VoxLib.VERSION;   // e.g. "1.7.0+1.21.1"
-ShapeCache.clearCache();          // rarely needed; see the caching page
+VoxelShape outline = voxels.simplifyForOutline(complexShape, 8);
+VoxelShape bounds = voxels.toBoundingBoxShape(complexShape);
+VoxelShape hollow = voxels.createOutlineShape(0, 0, 0, 16, 16, 16, 1);
+
+ShapeCache.INSTANCE.clearCache(); // Usually needed only by tests and tools.
 ```
 
-Kotlin `object` constants surface as static fields, so `VoxLib.VERSION` reads the same in both languages.
+Java must supply `maxBoxes` and `thickness`; their Kotlin defaults are not Java overloads.
+
+## Constants
+
+Kotlin `const val` properties compile to static fields:
+
+```java
+String modId = VoxLib.MOD_ID;
+String version = VoxLib.VERSION;
+```
+
+This is the exception to the `INSTANCE` rule. Methods on `VoxLib`, `VoxelAssembly`, `VoxelRotation`, `CommonShapes`, and `ShapeCache` still use `INSTANCE`.
+
+In the 1.8.0 artifact, `VoxLib.VERSION` still contains `1.7.0+1.21.1`. Use loader metadata or your declared dependency version when you need the installed artifact version.
 
 ## Nullability
 
-VoxLib's public API does not accept or return nullable types, so no `@NotNull` annotations or null checks are needed on the Java side.
-
-## What Java cannot do
-
-- Operator overloading: call `plus` and friends explicitly.
-- The `appendShapes` DSL and the `case` infix condition: use `union` with your own conditionals.
-- Kotlin named arguments: use positional arguments and read the KDoc for parameter order.
+VoxLib declares its public parameters and return values as non-null Kotlin types. Java can still pass `null` because it does not enforce Kotlin nullability at compile time. Do not pass `null`; the API does not define behavior for it.

@@ -20,6 +20,8 @@ val table = createCuboidShape(0, 15, 0, 16, 16, 16) +
 val tableFacingWest = table.rotateLeft()
 ```
 
+New to VoxLib? Follow [[Getting started]] to add this shape to a block. Java users should start with [[Using VoxLib from Java]] because Kotlin `object` APIs use `INSTANCE` when called from Java.
+
 ## Version matrix
 
 Pick the VoxLib release that matches your Minecraft version. Every release line has its own page notes on [Version history and migration](Version-History-and-Migration).
@@ -30,7 +32,7 @@ Pick the VoxLib release that matches your Minecraft version. Every release line 
 | 1.7.0+1.20.6 | 1.20.6 | Fabric, NeoForge | 21 | Supported |
 | 1.6.1+1.20.1 | 1.20.1 | Fabric, Forge | 17 | Supported |
 | 1.2.0 to 1.6.0+1.19.4 | 1.19.4 | Fabric | 17 | Legacy |
-| 1.0.0, 1.1.0 | Pre-1.19.4 | Fabric | 17 | Historic |
+| 1.0.0, 1.1.0 | 1.19.4 | Fabric | 17 | Historic |
 
 Each release targets one Minecraft version. Mod version suffixes follow the Minecraft version, for example `1.6.1+1.20.1`.
 
@@ -44,6 +46,7 @@ Loader notes:
 
 | Area | What you get | Page |
 |---|---|---|
+| First block | Dependency setup, a fixed shape, and `getShape` | [[Getting started]] |
 | Installation | Maven coordinates for Modrinth, GitHub Packages, and CurseForge | [[Installation]] |
 | Creating shapes | `createCuboidShape` and the block coordinate system | [[Creating shapes]] |
 | Combining shapes | `+`, `union`, BooleanOp combinations, conditional assembly DSL | [[Combining shapes]] |

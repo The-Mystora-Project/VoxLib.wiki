@@ -21,12 +21,13 @@ val tableShape = base + post + top
 
 Importing `VoxelAssembly.plus` brings the operator into scope. If you import `com.github.mystery2099.voxlib.combination.VoxelAssembly.*`, all extensions come with it.
 
-Java has no operator overloading, so call the function directly:
+Java has no operator overloading. VoxLib's API lives in a Kotlin `object`, so call it through `INSTANCE`:
 
 ```java
-import static com.github.mystery2099.voxlib.combination.VoxelAssembly.plus;
-
-VoxelShape tableShape = plus(plus(base, post), top);
+VoxelShape tableShape = VoxelAssembly.INSTANCE.plus(
+    VoxelAssembly.INSTANCE.plus(base, post),
+    top
+);
 ```
 
 ## union for many shapes
@@ -42,10 +43,10 @@ val fence = union(
 )
 ```
 
-For collections you already have in a list, `unifyWith` extends `VoxelShape` and takes the others as varargs:
+`unifyWith` extends `VoxelShape` and takes the other shapes as varargs. Spread an existing collection into the call:
 
 ```kotlin
-val combined = firstShape.unifyWith(rest)
+val combined = firstShape.unifyWith(*rest.toTypedArray())
 ```
 
 Empty and single-element cases return sensible values: an empty vararg returns `Shapes.empty()`, and one shape returns it unchanged.
@@ -53,14 +54,12 @@ Empty and single-element cases return sensible values: an empty vararg returns `
 Java:
 
 ```java
-import static com.github.mystery2099.voxlib.combination.VoxelAssembly.union;
-
-VoxelShape combined = union(a, b, c);
+VoxelShape combined = VoxelAssembly.INSTANCE.union(a, b, c);
 ```
 
 ## Other BooleanOp combinations
 
-`VoxelAssembly.combine(function, shapes)` folds shapes with any `BooleanOp`: `OR`, `AND`, `ONLY_IF`, and the rest. Union is so common that `union` exists separately for it, with empty-shape skipping and balanced combination; `combine` is the general escape hatch.
+`VoxelAssembly.combine(function, shapes)` folds shapes with any `BooleanOp`, including `OR`, `AND`, `ONLY_FIRST`, and `ONLY_SECOND`. Union is so common that `union` exists separately for it, with empty-shape skipping and balanced combination. Use `combine` for the other Boolean operations.
 
 ```kotlin
 import com.github.mystery2099.voxlib.combination.VoxelAssembly.combine
@@ -108,11 +107,12 @@ Non-empty-block geometry caveat: unions with a full cube keep geometry outside t
 Java cannot use the DSL, which relies on Kotlin receiver lambdas. Build the same shape with explicit conditionals:
 
 ```java
-VoxelShape seat = VoxelAssembly.createCuboidShape(2, 8, 2, 14, 10, 14);
-VoxelShape legs = VoxelAssembly.createCuboidShape(3, 0, 3, 13, 8, 13);
+VoxelAssembly voxels = VoxelAssembly.INSTANCE;
+VoxelShape seat = voxels.createCuboidShape(2, 8, 2, 14, 10, 14);
+VoxelShape legs = voxels.createCuboidShape(3, 0, 3, 13, 8, 13);
 VoxelShape chair = hasBackrest
-    ? VoxelAssembly.union(seat, legs, VoxelAssembly.createCuboidShape(3, 10, 12, 13, 16, 14))
-    : VoxelAssembly.union(seat, legs);
+    ? voxels.union(seat, legs, voxels.createCuboidShape(3, 10, 12, 13, 16, 14))
+    : voxels.union(seat, legs);
 ```
 
 ## Empty shapes

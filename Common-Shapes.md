@@ -85,17 +85,18 @@ For a block whose shape never changes, a companion object constant is still the 
 
 ## Java usage
 
-All factories are plain static methods:
+`CommonShapes` is a Kotlin `object`. Java calls its instance methods through `CommonShapes.INSTANCE`, and Java callers must pass values for Kotlin default parameters:
 
 ```java
 import com.github.mystery2099.voxlib.shapes.CommonShapes;
 import net.minecraft.core.Direction;
 
-VoxelShape slab   = CommonShapes.createSlab(8);
-VoxelShape table  = CommonShapes.createTable();
-VoxelShape chair  = CommonShapes.createChair();
-VoxelShape stairs = CommonShapes.createStairs(Direction.NORTH);
-VoxelShape fence  = CommonShapes.createFenceConnections(true, true, false, false);
+CommonShapes shapes = CommonShapes.INSTANCE;
+VoxelShape slab = shapes.createSlab(8);
+VoxelShape table = shapes.createTable(2, 2);
+VoxelShape chair = shapes.createChair(8, true, 8);
+VoxelShape stairs = shapes.createStairs(Direction.NORTH);
+VoxelShape fence = shapes.createFenceConnections(true, true, false, false);
 ```
 
-Kotlin named arguments are unavailable in Java, so pass booleans positionally: `north, east, south, west`.
+Kotlin named arguments are unavailable in Java. The fence booleans are `north, east, south, west`.

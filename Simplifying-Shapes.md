@@ -53,7 +53,7 @@ The result is six thin panels forming the walls of the given volume, with the wa
 
 ## Limits and validation
 
-- `maxBoxes` must be positive; invalid limits are handled without crashing and return the original shape.
+- `maxBoxes` must be at least 1. Other values throw `IllegalArgumentException`.
 - Empty input shapes are handled: bounding-box simplification of an empty shape is safe.
 - Simplification is not cached the way unions and transformations are. Store simplified results in constants like any other fixed shape.
 

@@ -93,12 +93,15 @@ Replace `PROJECT_ID` and `FILE_ID` with the numbers from the file page of the re
 
 ## mavenLocal
 
-If you build VoxLib from source, `./gradlew publishToMavenLocal` publishes both loader artifacts:
+If you build VoxLib from source, `./gradlew publishToMavenLocal` publishes both loader artifacts. Add only the dependency for your loader:
 
 ```gradle
 dependencies {
+    // Fabric
     modImplementation "com.github.mystery2099:voxlib:VERSION"
-    modImplementation "com.github.mystery2099:voxlib-neoforge:VERSION"
+
+    // NeoForge: use this instead of the Fabric coordinate
+    // modImplementation "com.github.mystery2099:voxlib-neoforge:VERSION"
 }
 ```
 

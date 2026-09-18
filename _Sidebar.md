@@ -1,6 +1,7 @@
 **VoxLib wiki**
 
 - [[Home]]
+- [[Getting started]]
 - [[Installation]]
 - [[Version history and migration]]
 
